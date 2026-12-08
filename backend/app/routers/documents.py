@@ -10,8 +10,8 @@ from sqlalchemy.orm import Session
 
 from app.config import settings
 from app.deps import CurrentUser, DbSession
-from app.models import Document, User
-from app.schemas import DocumentOut
+from app.models import Chunk, Document, DocumentStatus, User
+from app.schemas import ChunkOut, DocumentOut
 from app.storage import storage
 
 router = APIRouter(prefix="/documents", tags=["documents"])
@@ -115,6 +115,31 @@ def download_document(document_id: uuid.UUID, user: CurrentUser, db: DbSession):
     return FileResponse(
         path, media_type="application/pdf", filename=doc.filename, content_disposition_type="inline"
     )
+
+
+@router.get("/{document_id}/chunks", response_model=list[ChunkOut])
+def list_chunks(document_id: uuid.UUID, user: CurrentUser, db: DbSession, limit: int = 50):
+    """Shows how the worker split a document. Handy for checking chunking quality."""
+    doc = get_owned_document(db, user, document_id)
+    return db.scalars(
+        select(Chunk)
+        .where(Chunk.document_id == doc.id)
+        .order_by(Chunk.chunk_index)
+        .limit(min(limit, 500))
+    ).all()
+
+
+@router.post("/{document_id}/reprocess", response_model=DocumentOut)
+def reprocess_document(document_id: uuid.UUID, user: CurrentUser, db: DbSession):
+    """Puts a failed document back in the queue."""
+    doc = get_owned_document(db, user, document_id)
+    if doc.status != DocumentStatus.FAILED:
+        raise HTTPException(status.HTTP_409_CONFLICT, "Only failed documents can be reprocessed")
+    doc.status = DocumentStatus.QUEUED
+    doc.attempts = 0
+    doc.error = None
+    db.commit()
+    return doc
 
 
 @router.delete("/{document_id}", status_code=status.HTTP_204_NO_CONTENT)

@@ -22,6 +22,13 @@ class Settings(BaseSettings):
     upload_dir: str = "uploads"      # where PDFs are stored on disk
     max_upload_mb: int = 25          # reject anything bigger
 
+    # Background processing
+    chunk_size: int = 1000           # characters per chunk
+    chunk_overlap: int = 200         # characters shared between neighbouring chunks
+    worker_poll_seconds: float = 2.0
+    max_attempts: int = 3            # retries before a document is marked failed
+    stuck_after_minutes: int = 10    # re-queue jobs whose worker died mid-way
+
     openai_api_key: str = ""  # used from Step 4 on
 
 

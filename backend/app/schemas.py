@@ -39,3 +39,12 @@ class DocumentOut(BaseModel):
     page_count: int | None
     error: str | None
     created_at: datetime
+
+
+class ChunkOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    chunk_index: int
+    page_number: int
+    text: str
