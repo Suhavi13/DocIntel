@@ -5,7 +5,7 @@ __pycache__/
 .pytest_cache/
 
 # Secrets
-*.env
+.env
 
 # Node (frontend, later)
 node_modules/

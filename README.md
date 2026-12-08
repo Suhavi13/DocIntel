@@ -8,30 +8,43 @@ Upload PDFs, ask questions, and get answers with clickable citations back to the
 
 ## Run it locally
 
-Prerequisites: Python 3.11+, Docker Desktop, Git.
+Prerequisites: Python 3.11+, Docker Desktop, Git. Commands below are for Windows PowerShell.
 
-```bash
-# 1. Start Postgres (with pgvector)
+```powershell
+# 1. Start Postgres (with pgvector) on port 5433
 docker compose up -d
 
 # 2. Set up the backend
 cd backend
 python -m venv .venv
-source .venv/bin/activate        # Windows: .venv\Scripts\activate
+.\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-cp .env.example .env             # Windows: copy .env.example .env
+copy .env.example .env
+# then open .env and set JWT_SECRET (see the comment in the file)
 
-# 3. Run the API
+# 3. Create the database tables
+alembic upgrade head
+
+# 4. Run the API
 uvicorn app.main:app --reload
 ```
 
-Open http://localhost:8000/health. You should see `"status": "ok"`.
-Interactive API docs are at http://localhost:8000/docs.
+- Health check: http://localhost:8000/health
+- Interactive API docs: http://localhost:8000/docs
+
+Run the tests with `pytest` from the `backend` folder.
+
+## Security notes
+
+- Passwords are hashed with Argon2; plaintext passwords are never stored.
+- Auth uses short-lived signed JWTs; the signing secret comes from the environment and the app refuses to start without one.
+- Login returns the same error for an unknown email and a wrong password, so accounts can't be enumerated.
+- User ids are UUIDs, not sequential numbers.
 
 ## Roadmap
 
 - [x] 0. Project setup: Docker, Postgres + pgvector, FastAPI
-- [ ] 1. Accounts and secure login (JWT)
+- [x] 1. Accounts and secure login (JWT)
 - [ ] 2. PDF uploads with per-user access control
 - [ ] 3. Background processing: text extraction and chunking
 - [ ] 4. Embeddings and hybrid vector search

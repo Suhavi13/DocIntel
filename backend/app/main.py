@@ -6,17 +6,15 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from app.config import settings
 from app.db import engine
+from app.routers import auth
 
 app = FastAPI(title=settings.app_name, version="0.1.0")
+app.include_router(auth.router)
 
 
-@app.get("/health")
+@app.get("/health", tags=["system"])
 def health():
-    """Reports whether the API is up and can reach the database with pgvector enabled.
-
-    Deploy platforms and monitoring tools call an endpoint like this to know
-    whether the service is healthy.
-    """
+    """Reports whether the API is up and can reach the database with pgvector enabled."""
     try:
         with engine.connect() as conn:
             pgvector = conn.execute(

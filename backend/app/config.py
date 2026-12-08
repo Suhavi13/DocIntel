@@ -10,7 +10,14 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     app_name: str = "DocIntel"
-    database_url: str = "postgresql+psycopg://docintel:docintel@localhost:5432/docintel"
+    database_url: str = "postgresql+psycopg://docintel:docintel@localhost:5433/docintel"
+
+    # Auth. jwt_secret has NO default on purpose: the app refuses to start without one,
+    # so we can never accidentally ship a guessable secret.
+    jwt_secret: str
+    jwt_algorithm: str = "HS256"
+    access_token_minutes: int = 60
+
     openai_api_key: str = ""  # used from Step 4 on
 
 
