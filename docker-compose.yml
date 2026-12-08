@@ -1,0 +1,22 @@
+# Runs the services our app depends on. Start with: docker compose up -d
+services:
+  db:
+    image: pgvector/pgvector:pg17 # Postgres 17 with the pgvector extension pre-installed
+    container_name: docintel-db
+    environment:
+      POSTGRES_USER: docintel
+      POSTGRES_PASSWORD: docintel
+      POSTGRES_DB: docintel
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data # keeps your data when the container restarts
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro # runs once on first start
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U docintel -d docintel"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata:
