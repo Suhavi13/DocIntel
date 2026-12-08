@@ -18,6 +18,10 @@ class Settings(BaseSettings):
     jwt_algorithm: str = "HS256"
     access_token_minutes: int = 60
 
+    # Uploads
+    upload_dir: str = "uploads"      # where PDFs are stored on disk
+    max_upload_mb: int = 25          # reject anything bigger
+
     openai_api_key: str = ""  # used from Step 4 on
 
 

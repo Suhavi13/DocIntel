@@ -40,12 +40,15 @@ Run the tests with `pytest` from the `backend` folder.
 - Auth uses short-lived signed JWTs; the signing secret comes from the environment and the app refuses to start without one.
 - Login returns the same error for an unknown email and a wrong password, so accounts can't be enumerated.
 - User ids are UUIDs, not sequential numbers.
+- Every document query is filtered by owner in one helper (`get_owned_document`). Other users' documents return 404, so their existence isn't revealed.
+- Uploads are checked by their actual bytes (`%PDF-` signature), not the filename, and size-limited while streaming.
+- Files are stored under server-generated ids, never the user's filename, which prevents path-traversal attacks.
 
 ## Roadmap
 
 - [x] 0. Project setup: Docker, Postgres + pgvector, FastAPI
 - [x] 1. Accounts and secure login (JWT)
-- [ ] 2. PDF uploads with per-user access control
+- [x] 2. PDF uploads with per-user access control
 - [ ] 3. Background processing: text extraction and chunking
 - [ ] 4. Embeddings and hybrid vector search
 - [ ] 5. RAG answers with page citations, streamed

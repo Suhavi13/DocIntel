@@ -1,15 +1,21 @@
 """Entry point for the API. Run with: uvicorn app.main:app --reload"""
 from fastapi import FastAPI
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
 from app.config import settings
 from app.db import engine
-from app.routers import auth
+from app.routers import auth, documents
 
 app = FastAPI(title=settings.app_name, version="0.1.0")
 app.include_router(auth.router)
+app.include_router(documents.router)
+
+
+@app.get("/", include_in_schema=False)
+def root():
+    return RedirectResponse("/docs")
 
 
 @app.get("/health", tags=["system"])

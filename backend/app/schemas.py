@@ -25,3 +25,17 @@ class UserOut(BaseModel):
 class Token(BaseModel):
     access_token: str
     token_type: str = "bearer"
+
+
+class DocumentOut(BaseModel):
+    """What the API shows about a document. Note: no owner_id or storage path."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    filename: str
+    size_bytes: int
+    status: str
+    page_count: int | None
+    error: str | None
+    created_at: datetime
